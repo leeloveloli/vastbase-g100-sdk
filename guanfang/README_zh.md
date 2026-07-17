@@ -1,8 +1,4 @@
-# pyvastbase（官方公开文档摘录 · 仅供对照）
-
-> 本目录内容来自 Vastbase 官方公开 SDK / 文档资料，用于与本仓库自研 SDK（作者：lee）做能力对比。  
-> **本仓库主体代码不在本目录**；自研实现见仓库根目录 `src/vastbase_g100/`。  
-> 参考仓库：https://gitee.com/dbalyy_dbalyy/pyvastbase2
+# pyvastbase
 
 Python SDK for Vastbase V3 — 对标 PyMilvus 接口风格，面向 Vastbase 向量引擎。支持 Vastbase 3.0.8+，对 3.0.9+ 新特性自动版本检测与功能门控。
 
