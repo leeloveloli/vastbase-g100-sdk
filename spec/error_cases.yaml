@@ -1,0 +1,47 @@
+version: 0.1.0
+status: p1-p2-reference
+errors:
+  - name: invalid_vector_dimension
+    api: create_collection
+    input:
+      dimension: 0
+    exception: VastbaseValidationError
+    message_contains: "dimension must be in [1, 16384]"
+  - name: missing_vector_field
+    api: insert
+    input:
+      row: {id: 1, text: alpha}
+    exception: VastbaseValidationError
+    message_contains: "missing vector field"
+  - name: unsafe_raw_filter
+    api: query
+    input:
+      filter: "id in (select id from other)"
+    exception: VastbaseValidationError
+    message_contains: "invalid filter"
+  - name: dynamic_partition_without_schema
+    api: insert
+    input:
+      partition_name: p1
+    exception: VastbaseFeatureError
+    message_contains: "enable_partitions=True"
+  - name: unsupported_sparse_vector
+    api: FieldSchema.sql_type
+    input:
+      dtype: SPARSE_FLOAT_VECTOR
+    exception: VastbaseFeatureError
+    message_contains: "not supported"
+  - name: unsupported_binary_vector
+    api: FieldSchema.sql_type
+    input:
+      dtype: BINARY_VECTOR
+    exception: VastbaseFeatureError
+    message_contains: "not supported"
+  - name: unsupported_embedding_provider
+    api: insert
+    input:
+      embedding_function:
+        function_type: TEXTEMBEDDING
+        params: {provider: unsupported}
+    exception: VastbaseFeatureError
+    message_contains: "unsupported embedding provider"

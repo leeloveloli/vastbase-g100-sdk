@@ -1,0 +1,389 @@
+version: 0.1.0
+status: p1-p2-reference
+client: VastbaseG100Client
+methods:
+  create_collection:
+    required:
+      collection_name: str
+      dimension: int
+    optional:
+      primary_field_name: str
+      vector_field_name: str
+      metric_type: str
+      auto_id: bool
+      extra_fields: map[str, sql_type]
+      schema: map[str, sql_type] or field objects
+      index_params: IndexParams or mapping or list[mapping]
+      overwrite: bool
+      enable_dynamic_field: bool
+      dynamic_field_name: str
+      enable_partitions: bool
+      partition_field_name: str
+    returns: null
+  prepare_index_params:
+    optional:
+      field_name: str
+      index_type: str
+      metric_type: str
+      index_name: str
+      params: map
+    returns: IndexParams
+  create_index:
+    required:
+      collection_name: str
+    optional:
+      index_params: IndexParams or mapping or list[mapping]
+      field_name: str
+      index_name: str
+      index_type: AUTOINDEX | HNSW | GRAPH_INDEX | IVF_FLAT | IVF_PQ | DISKANN | HYBRIDANN | FULLTEXT | BM25
+      metric_type: COSINE | L2 | EUCLIDEAN | IP
+      params: map
+    returns: null
+  create_fulltext_index:
+    required:
+      collection_name: str
+    optional:
+      field_name: str
+      field_names: list[str]
+      index_name: str
+      params: map
+    returns: null
+  insert:
+    required:
+      collection_name: str
+      data: mapping or list[mapping]
+    returns:
+      insert_count: int
+      ids: list
+    optional:
+      partition_name: str
+      embedding_function: BaseEmbeddingFunction-compatible
+      embedding_field_name: str
+  upsert:
+    required:
+      collection_name: str
+      data: mapping or list[mapping]
+    returns:
+      upsert_count: int
+      ids: list
+    optional:
+      partition_name: str
+      embedding_function: BaseEmbeddingFunction-compatible
+      embedding_field_name: str
+  search:
+    required:
+      collection_name: str
+      data: list[list[number]]
+    optional:
+      anns_field: str
+      vector_field_name: str
+      primary_field_name: str
+      limit: int
+      output_fields: list[str]
+      filter: milvus_boolean_expression_subset
+      metric_type: COSINE | L2 | EUCLIDEAN | IP
+      search_params: map
+      partition_names: list[str]
+      embedding_function: BaseEmbeddingFunction-compatible
+      query_texts: list[str]
+      rerank_function: BaseRerankFunction-compatible
+      ranker: FunctionType.RERANK model function
+      rerank_field_name: str
+    returns: list[list[{id: any, distance: float, entity: map}]]
+  query:
+    required:
+      collection_name: str
+    optional:
+      filter: milvus_boolean_expression_subset
+      ids: scalar or list
+      primary_field_name: str
+      output_fields: list[str]
+      limit: int
+      offset: int
+      partition_names: list[str]
+    returns: list[map]
+  get:
+    required:
+      collection_name: str
+      ids: scalar or list
+    optional:
+      primary_field_name: str
+      output_fields: list[str]
+    returns: list[map]
+  delete:
+    required:
+      collection_name: str
+    optional:
+      ids: scalar or list
+      filter: milvus_boolean_expression_subset
+      primary_field_name: str
+      partition_names: list[str]
+    returns:
+      delete_count: int
+  bulk_insert:
+    required:
+      collection_name: str
+      data: list[mapping]
+    optional:
+      batch_size: int
+    returns:
+      insert_count: int
+      ids: list
+  create_alias:
+    required:
+      collection_name: str
+      alias: str
+    returns: null
+  list_aliases:
+    optional:
+      include_details: bool
+    returns: list[str] by default; list[{alias: str, collection_name: str}] when include_details=True
+  describe_alias:
+    required:
+      alias: str
+    returns: {alias: str, collection_name: str}
+  drop_alias:
+    required:
+      alias: str
+    returns: null
+  create_partition:
+    required:
+      collection_name: str
+      partition_name: str
+    returns: null
+  list_partitions:
+    required:
+      collection_name: str
+    returns: list[str]
+  drop_partition:
+    required:
+      collection_name: str
+      partition_name: str
+    returns:
+      delete_count: int
+  hybrid_search:
+    required:
+      collection_name: str
+      requests: list[map]
+    optional:
+      reqs: list[map]
+      limit: int
+      output_fields: list[str]
+      filter: milvus_boolean_expression_subset
+      ranker: rrf
+      rrf_k: int
+    returns: list[list[{id: any, score: float, entity: map}]]
+  text_search:
+    required:
+      collection_name: str
+      query_text: str
+    optional:
+      field_name: str
+      field_names: list[str]
+      output_fields: list[str]
+      limit: int
+      highlight_fields: list[str]
+    returns: list[{id: any, score: float, entity: map}]
+  hybrid_text_search:
+    required:
+      collection_name: str
+      data: vector or list[vector]
+      query_text: str
+    optional:
+      text_field_name: str
+      anns_field: str
+      ranker: rrf | weighted
+    returns: list[list[{id: any, score: float, entity: map}]]
+  create_function:
+    required:
+      function: Function or mapping
+    returns: Function
+  list_functions:
+    returns: list[Function]
+  drop_function:
+    required:
+      function_name: str
+    returns: null
+  get_vb_version:
+    returns:
+      full: str
+      major: int
+      minor: int
+      build: int
+      patch_level: int
+      has_new_vector_types: bool
+  check_vb_version:
+    optional:
+      required: tuple[int, int, int, int]
+    returns: bool
+  bm25_search_highlight:
+    required:
+      query: str
+    optional:
+      text: str
+      collection_name: str
+      field_name: str
+      start_sel: str
+      stop_sel: str
+      dictionary: str
+    returns: str in direct mode; list[str] in collection mode
+  vectorbuffer_inspect:
+    optional:
+      buffer_id: int
+    returns: list[map]
+  bulkbuffer_inspect:
+    optional:
+      buffer_id: int
+    returns: list[map]
+  create_user:
+    required:
+      user_name or user: str
+    optional:
+      password: str
+    returns: null
+  drop_user:
+    required:
+      user_name or user: str
+    optional:
+      if_exists: bool
+    returns: null
+  update_password:
+    required:
+      user_name or user: str
+      new_password or password: str
+    returns: null
+  reset_password:
+    required:
+      user: str
+      new_password: str
+    returns: null
+  list_users:
+    returns: list[str]
+  create_role:
+    required:
+      role_name: str
+    returns: null
+  list_roles:
+    returns: list[str]
+  grant_role:
+    required:
+      role_name: str
+      user_name: str
+    returns: null
+  revoke_role:
+    required:
+      role_name: str
+      user_name: str
+    returns: null
+  grant_privilege:
+    required:
+      role_name: str
+      object_type: COLLECTION | TABLE | DATABASE | SCHEMA | FUNCTION
+      privilege: SELECT | INSERT | UPDATE | DELETE | ALL PRIVILEGES | CREATE | CONNECT | EXECUTE | USAGE
+      object_name: str
+    returns: null
+  revoke_privilege:
+    required:
+      role_name: str
+      object_type: COLLECTION | TABLE | DATABASE | SCHEMA | FUNCTION
+      privilege: SELECT | INSERT | UPDATE | DELETE | ALL PRIVILEGES | CREATE | CONNECT | EXECUTE | USAGE
+      object_name: str
+    returns: null
+  create_database:
+    required:
+      database_name or db_name: str
+    returns: null
+  drop_database:
+    required:
+      database_name or db_name: str
+    optional:
+      if_exists: bool
+    returns: null
+  use_database:
+    required:
+      database_name or db_name: str
+    returns: null
+  list_databases:
+    returns: list[str]
+  describe_database:
+    optional:
+      database_name or db_name: str
+    returns: {database_name: str, schema_name: str, properties: map}
+  get_load_state:
+    required:
+      collection_name: str
+    returns: {state: Loaded}
+  get_loading_progress:
+    required:
+      collection_name: str
+    returns: {loading_progress: 100}
+filter_subset:
+  comparisons: ["==", "=", "!=", "<>", ">", ">=", "<", "<="]
+  logical: ["and", "or", "not"]
+  set: ["in", "not in"]
+  pattern: ["like", "not like"]
+  literals: ["string", "int", "float", "true", "false", "null"]
+  note: Filters are compiled to parameterized SQL; raw SQL subqueries and function calls are rejected.
+dynamic_fields:
+  storage: JSONB column named "$meta" by default
+  write_behavior: undeclared row keys are folded into "$meta" when enable_dynamic_field=True
+  filter_behavior: undeclared filter fields and "$meta.key" are compiled to "$meta" ->> key
+partitions:
+  model: logical partition column, not physical Milvus segment partitioning
+  default_column: _partition
+alias:
+  model: SDK metadata table "__vastbase_g100_aliases"
+hybrid_search:
+  model: client-side RRF over multiple vector search requests
+fulltext_search:
+  model: Vastbase fulltext index with bm25_score
+filter_subset_extensions:
+  TEXT_MATCH: maps to Vastbase fulltext "@~@"
+  PHRASE_MATCH: maps to parameterized ILIKE phrase containment
+highlighter:
+  model: application-level highlighting for search(..., highlighter=...) and text_search(..., highlight_fields=...)
+hybrid_text_search:
+  model: client-side RRF over dense vector hits and BM25 hits
+model_functions:
+  embedding: client-side OpenAI-compatible or TEI embedding wrapper; insert/search can call encode_documents/encode_queries
+  reranking: client-side TEI or vLLM rerank wrapper; search can rerank output_fields text
+native_vastbase_extensions:
+  version_gate: get_vb_version() parses SELECT vb_version(); Vastbase V3.0 Build 9 Patch 1+ gates new native vector and inspection functions
+  vector_types:
+    FLOAT_VECTOR: floatvector(dim)
+    FLOAT16_VECTOR: halfvector(dim)
+    INT8_VECTOR: int8vector(dim)
+    SPARSE_FLOAT_VECTOR: sparsevector
+  diagnostics:
+    - bm25_search_highlight()
+    - vectorbuffer_inspect()
+    - bulkbuffer_inspect()
+milvus_compat:
+  async_client: AsyncMilvusClient wraps MilvusClient methods as awaitable calls using the synchronous SQL implementation
+  rbac: user, role, role grant, and object privilege methods map to Vastbase/PostgreSQL SQL
+unsupported_boundaries:
+  binary_vector: explicit VastbaseFeatureError
+  bfloat16_vector: explicit VastbaseFeatureError
+  milvus_server_side_function_pipeline: explicit VastbaseFeatureError
+index_mapping:
+  AUTOINDEX: graph_index
+  HNSW: hnsw
+  GRAPH_INDEX: graph_index
+  IVF_FLAT: ivfflat
+  IVF_PQ: ivfpq
+  DISKANN: diskann
+  HYBRIDANN: hybridann
+  FULLTEXT: fulltext
+metric_mapping:
+  COSINE:
+    operator: <=>
+    opclass: floatvector_cosine_ops
+    native_opclasses: [floatvector_cosine_ops, halfvector_cosine_ops, int8vector_cosine_ops, sparsevector_cosine_ops]
+  L2:
+    operator: <->
+    opclass: floatvector_l2_ops
+    native_opclasses: [floatvector_l2_ops, halfvector_l2_ops, int8vector_l2_ops]
+  IP:
+    operator: <#>
+    opclass: floatvector_ip_ops
+    native_opclasses: [floatvector_ip_ops, halfvector_ip_ops, int8vector_ip_ops, sparsevector_ip_ops]

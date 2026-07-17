@@ -1,0 +1,91 @@
+version: 0.1.0
+status: application-level-contract
+entrypoint:
+  import: from vastbase_g100 import MilvusClient
+  class_name: MilvusClient
+  connection_keywords:
+    uri: accepts PostgreSQL DSN or Milvus-style http/tcp URI for host and port parsing
+    token: accepts "user:password"
+    db_name: maps to Vastbase database
+    schema: maps to Vastbase schema/search_path
+supported_io_shapes:
+  insert:
+    input: [{"id": 1, "vector": [1, 2, 3], "text": "alpha"}]
+    output: {"insert_count": 1, "ids": [1], "primary_keys": [1]}
+  upsert:
+    input: [{"id": 1, "text": "updated"}]
+    options: {"partial_update": true}
+    output: {"upsert_count": 1, "ids": [1], "primary_keys": [1]}
+  search:
+    input:
+      collection_name: items
+      data: [[1, 2, 3]]
+      output_fields: ["text"]
+      filter: text == "alpha"
+    output: [[{"id": 1, "distance": 0.1, "entity": {"text": "alpha"}}]]
+  embedding_search:
+    input:
+      collection_name: items
+      data: ["alpha query"]
+      embedding_function: object with encode_queries
+    output: [[{"id": 1, "distance": 0.1, "entity": {"text": "alpha"}}]]
+  rerank_search:
+    input:
+      collection_name: items
+      data: [[1, 2, 3]]
+      output_fields: ["text"]
+      rerank_function: object with __call__(query, documents, top_k)
+      query_texts: ["alpha query"]
+    output: [[{"id": 1, "distance": 0.1, "score": 0.99, "rerank_score": 0.99, "entity": {"text": "alpha"}}]]
+  query:
+    input:
+      collection_name: items
+      output_fields: ["id", "text"]
+      filter: id in [1, 2]
+      ids: 1
+    output: [{"id": 1, "text": "alpha"}]
+  get:
+    input:
+      collection_name: items
+      ids: [2, 1] or 1
+      output_fields: ["text"]
+    output: [{"text": "beta"}, {"text": "alpha"}]
+  delete:
+    input:
+      collection_name: items
+      ids: [1] or 1
+    output: {"delete_count": 1}
+  hybrid_search:
+    input:
+      requests: AnnSearchRequest or mapping list
+      reqs: PyMilvus-compatible alias for requests
+      ranker: RRFRanker or WeightedRanker
+    output: [[{"id": 1, "score": 0.1, "entity": {"text": "alpha"}}]]
+  text_search:
+    input:
+      collection_name: items
+      query_text: alpha
+      field_name: text
+    output: [{"id": 1, "score": 2.5, "entity": {"text": "alpha"}}]
+  hybrid_text_search:
+    input:
+      collection_name: items
+      data: [[1, 2, 3]]
+      query_text: alpha
+    output: [[{"id": 1, "score": 0.1, "entity": {"text": "alpha"}}]]
+boundaries:
+  kept_compatible: application input data, method keyword names, common return keys
+  pymilvus_syntax_compat:
+    - prepare_index_params(field_name=..., index_type=..., metric_type=...)
+    - IndexParams.add_index("vector", index_type=..., metric_type=...)
+    - create_index(collection_name, index_params)
+    - hybrid_search(collection_name, reqs=..., ranker=...)
+    - query(collection_name, ids=...)
+    - get/delete ids accepts scalar or list
+    - create_database/drop_database/using_database/describe_database accept db_name
+    - list_aliases() returns list[str] by default
+    - search(..., highlighter=...) applies application-level highlights
+    - filter accepts TEXT_MATCH(field, query) and PHRASE_MATCH(field, phrase)
+  changed_by_design: import path and Vastbase connection endpoint
+  approximated_by_design: ResourceGroup control-plane metadata, load/release, flush state, compaction state, client-side embedding/rerank wrapper, application-level highlighter
+  unsupported_explicitly: Milvus Function server-side pipeline, sparse/binary vector unless Vastbase native support is confirmed

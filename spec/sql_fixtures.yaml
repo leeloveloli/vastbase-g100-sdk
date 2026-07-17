@@ -1,0 +1,64 @@
+version: 0.1.0
+status: p0-golden-fixtures
+fixtures:
+  - name: create_collection_basic
+    api: create_collection
+    input:
+      collection_name: items
+      dimension: 3
+      extra_fields:
+        text: TEXT
+    sql_contains:
+      - 'CREATE TABLE IF NOT EXISTS "items"'
+      - '"vector" floatvector(3) NOT NULL'
+      - '"text" TEXT'
+    params: []
+  - name: insert_two_rows
+    api: insert
+    input:
+      collection_name: items
+      rows:
+        - {id: 1, vector: [1, 2, 3], text: alpha}
+        - {id: 2, vector: [4, 5, 6], text: beta}
+    sql_contains:
+      - 'INSERT INTO "items"'
+      - '%s::floatvector'
+      - 'RETURNING "id"'
+    params_contains:
+      - "[1,2,3]"
+      - "[4,5,6]"
+  - name: search_with_filter
+    api: search
+    input:
+      collection_name: items
+      data: [[1, 2, 3]]
+      filter: 'text == "alpha"'
+      output_fields: [text]
+    sql_contains:
+      - 'WHERE "text" = %s'
+      - 'ORDER BY "vector" <=> %s::floatvector'
+    params: ["[1,2,3]", alpha, "[1,2,3]", 10]
+  - name: query_like_filter
+    api: query
+    input:
+      collection_name: items
+      filter: 'text like "a%"'
+      output_fields: [id, text]
+      limit: 5
+    sql_contains:
+      - 'SELECT "id", "text" FROM "items"'
+      - 'WHERE "text" LIKE %s'
+      - 'LIMIT %s'
+    params: ["a%", 5]
+  - name: create_hnsw_index
+    api: create_index
+    input:
+      collection_name: items
+      index_type: HNSW
+      metric_type: COSINE
+      params: {M: 16, efConstruction: 64}
+    sql_contains:
+      - 'CREATE INDEX IF NOT EXISTS "items_vector_hnsw_idx"'
+      - 'USING hnsw'
+      - 'WITH (m=16, ef_construction=64)'
+    params: []
