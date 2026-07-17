@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [
-  { name = "Vastbase G100 SDK contributors" }
+  { name = "lee" }
 ]
 keywords = ["vastbase", "vector", "database", "sdk", "milvus"]
 dependencies = [

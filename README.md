@@ -3,9 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-面向 Vastbase G100 向量检索的自研 Python SDK，提供接近 PyMilvus `MilvusClient` 的使用体验，同时把请求映射到 Vastbase/PostgreSQL SQL、`floatvector`、向量距离操作符、向量索引、JSONB 动态字段和全文检索能力。
+**Author:** [lee](https://github.com/leeloveloli)
 
-这个 SDK 的设计目标是让常见 Milvus 应用可以低成本迁移到 Vastbase G100：
+面向 Vastbase G100 向量检索的自研 Python SDK（作者：lee）。整体实现由本人独立完成：从连接层、SQL 映射、Milvus 风格 API、hybrid 检索、gRPC proxy 到 MCP server 均为本仓库原创代码。开发过程中参考了公开的 Vastbase 官方 SDK（Gitee `dbalyy_dbalyy/pyvastbase2`）与 PyMilvus 文档做能力对比与 API 形态借鉴，**并非官方 SDK 的 fork 或整包拷贝**；仓库内 `guanfang/` 仅为官方公开文档摘录，用于对照调研。
+
+本 SDK 提供接近 PyMilvus `MilvusClient` 的使用体验，同时把请求映射到 Vastbase/PostgreSQL SQL、`floatvector`、向量距离操作符、向量索引、JSONB 动态字段和全文检索能力。
+
+设计目标是让常见 Milvus 应用可以低成本迁移到 Vastbase G100：
 
 - 保持 Milvus 常用 API 形态：`create_collection`、`insert`、`upsert`、`search`、`query`、`get`、`delete`、`hybrid_search`。
 - 提供 Vastbase 原生能力封装：`floatvector` / `halfvector` / `int8vector` / `sparsevector`、`graph_index`、`hnsw`、`fulltext`、`bm25_score()`、`COPY` 导入。
@@ -1131,6 +1135,17 @@ wsl -d Ubuntu-22.04 sh -lc "cd /mnt/d/path/to/vastbase-g100-sdk && VASTBASE_HOST
 - `spec/live_smoke_matrix.md`: live check 记录。
 - `Vastbase_G100_Python_SDK功能文档.md`: 更细的功能说明。
 
+## 作者与致谢
+
+- **作者 / 版权**：lee（MIT License）
+- **实现说明**：本仓库 `src/vastbase_g100/`、`tests/`、`examples/`、proxy 与 MCP 等为自研实现，不是官方 `pyvastbase` / `pyvastbase2` 源码再打包。
+- **参考资料**（公开对比与 API 形态借鉴，非依赖上游源码树）：
+  - Vastbase 官方公开 SDK 仓库：[dbalyy_dbalyy/pyvastbase2](https://gitee.com/dbalyy_dbalyy/pyvastbase2)（仅作能力对照与局部思路参考）
+  - [PyMilvus / Milvus 官方文档](https://milvus.io/docs)
+  - Vastbase G100 产品文档
+
+仓库内 `guanfang/`、根目录若干「官方 vs 自研」对比 Markdown 属于调研与差异记录，方便读者理解边界；它们不构成「本 SDK 等于官方 SDK」的表述。
+
 ## 许可证
 
-本项目采用 [MIT License](LICENSE)。
+本项目采用 [MIT License](LICENSE)，Copyright (c) 2026 lee。

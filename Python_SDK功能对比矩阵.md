@@ -1,12 +1,16 @@
 # Python SDK 功能对比矩阵
 
-日期：2026-05-22
+日期：2026-05-22  
+作者：lee
+
+> **关系说明**：下表把公开的官方 `pyvastbase2`、PyMilvus 与本仓库 `vastbase-g100-sdk` 做功能对照。  
+> 本仓库由 lee 自研实现；对 `pyvastbase2` 仅为公开资料上的能力对比与局部 API 形态借鉴，**不是 fork、也不是整包拷贝官方源码**。
 
 ## 对比基准
 
-- 这个 Git：`pyvastbase2`，Gitee 固定提交 `a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c`，源码临时克隆后核对 `README.md`、`pyvastbase2/vectorstores.py`、`pyvastbase2/types.py`。
+- 官方公开 SDK（对照对象）：`pyvastbase2`，Gitee 固定提交 `a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c`，源码临时克隆后核对 `README.md`、`pyvastbase2/vectorstores.py`、`pyvastbase2/types.py`。
 - Milvus SDK：以 Milvus Python SDK `MilvusClient` / `AsyncMilvusClient` 当前官方文档为基准，补充全文检索、稀疏向量、hybrid search 等文档能力。
-- 我们这个 SDK：`vastbase-g100-sdk`，本地 Git 提交 `fcca67f`，入口为 `vastbase_g100.VastbaseG100Client`。
+- 本仓库（lee 自研）：`vastbase-g100-sdk`，入口为 `vastbase_g100.VastbaseG100Client`。
 
 ## 总表
 
@@ -97,10 +101,10 @@
 | P2 | hybrid min-max / dense+sparse / vector+fulltext | 依赖全文和稀疏是否补齐。 |
 | P3 | Milvus 高级能力：ResourceGroup、Snapshot、Highlighter、GroupBy、Iterator、Function Ranker | 这些和 Vastbase SQL 模型差异大，除非有明确业务场景，否则不建议伪兼容。 |
 
-## 来源
+## 来源（公开对照，非本仓库上游）
 
-- pyvastbase2 固定提交：`https://gitee.com/dbalyy_dbalyy/pyvastbase2/tree/a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c`
-- pyvastbase2 README：`https://gitee.com/dbalyy_dbalyy/pyvastbase2/blob/a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c/README.md`
+- 官方 pyvastbase2 固定提交（仅调研对照）：`https://gitee.com/dbalyy_dbalyy/pyvastbase2/tree/a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c`
+- 官方 pyvastbase2 README：`https://gitee.com/dbalyy_dbalyy/pyvastbase2/blob/a35278fdfe0b962f0b3c4616ec8fd3ba136ee93c/README.md`
 - Milvus `create_collection()`：`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Collections/create_collection.md`
 - Milvus `insert()` / `search()` / `hybrid_search()`：`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Vector/insert.md`、`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Vector/search.md`、`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Vector/hybrid_search.md`
 - Milvus `create_index()` / `prepare_index_params()`：`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/create_index.md`、`https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/prepare_index_params.md`
